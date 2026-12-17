@@ -1,24 +1,19 @@
 # Variabel environment
 .env
-
 # Virtual environment Python
 .venv/
 venv/
 env/
-
 # Cache Python
 __pycache__/
 *.py[cod]
 *.pyo
-
 # Folder model lokal 
 saved_indobert_politeness/
-
 # Artefak build / distribusi
 dist/
 build/
 *.egg-info/
-
 # IDE
 .vscode/
 .idea/
