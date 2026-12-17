@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemeriksa Kesantunan Pesan Layanan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #1F2328;
+      background: #d6d5d5;
+      padding: 36px 16px 72px;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* ---- Header ---- */
+    .site-header { margin-bottom: 24px; }
+
+    .site-header h1 {
+      font-family: Georgia, serif;
+      font-size: 26px;
+      font-weight: normal;
+      color: #1F2328;
+      margin-bottom: 5px;
+    }
+
+    .site-header p {
+      font-size: 13px;
+      color: #5C6166;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #0f0f0f;
+      margin: 20px 0 28px;
+    }
+
+    /* ---- Two-column grid ---- */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 660px) {
+      .columns { grid-template-columns: 1fr; }
+    }
+
+    /* ---- Section box ---- */
+    .box {
+      background: #fff;
+      border: 1px solid #E5E2DC;
+      border-radius: 4px;
+      padding: 18px 20px;
+    }
+
+    .box-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #9CA3A7;
+      margin-bottom: 14px;
+    }
+
+    /* ---- Form ---- */
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      color: #5C6166;
+      margin-bottom: 5px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 148px;
+      padding: 9px 11px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: #1F2328;
+      background: #FAFAF8;
+      border: 1px solid #D8D5CF;
+      border-radius: 3px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus { border-color: #1F4E46; }
+
+    /* ---- Contoh kalimat ---- */
+    .examples-label {
+      font-size: 12px;
+      color: #9CA3A7;
+      margin: 11px 0 6px;
+    }
+
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-ex {
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #5C6166;
+      background: #F3F1EC;
+      border: 1px solid #E0DDD7;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-ex:hover { background: #EAE8E2; }
+
+    /* ---- Tombol utama ---- */
+    .btn-submit {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: #1F4E46;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover { background: #17403A; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---- Loading bar ---- */
+    .loading-bar {
+      height: 2px;
+      background: #E5E2DC;
+      border-radius: 1px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .loading-bar.on { display: block; }
+
+    .loading-bar::after {
+      content: "";
+      display: block;
+      height: 100%;
+      width: 30%;
+      background: #1F4E46;
+      animation: sweep 1.1s ease-in-out infinite;
+    }
+
+    @keyframes sweep {
+      0%   { transform: translateX(-120%); }
+      100% { transform: translateX(420%); }
+    }
+
+    /* ---- Details (Pengaturan) ---- */
+    details {
+      margin-top: 14px;
+      border: 1px solid #E5E2DC;
+      border-radius: 3px;
+    }
+
+    summary {
+      padding: 7px 11px;
+      font-size: 13px;
+      color: #5C6166;
+      cursor: pointer;
+      list-style: none;
+      background: #F7F5F1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::before {
+      content: "+";
+      font-size: 14px;
+      color: #BCBAB5;
+      width: 12px;
+      display: inline-block;
+    }
+
+    details[open] summary::before { content: "\2212"; }
+
+    .details-inner {
+      padding: 12px 14px 14px;
+      border-top: 1px solid #E5E2DC;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .setting-row:last-child { margin-bottom: 0; }
+
+    .setting-row label {
+      flex: 0 0 110px;
+      font-size: 13px;
+      color: #5C6166;
+    }
+
+    input[type="range"]  { flex: 1; accent-color: #1F4E46; }
+    input[type="number"] {
+      width: 58px;
+      padding: 3px 7px;
+      font-size: 13px;
+      border: 1px solid #D8D5CF;
+      border-radius: 3px;
+      background: #FAFAF8;
+      color: #1F2328;
+      outline: none;
+    }
+
+    input[type="number"]:focus { border-color: #1F4E46; }
+
+    .hint {
+      font-size: 11px;
+      color: #BCBAB5;
+      margin-top: 2px;
+      padding-left: 120px;
+    }
+
+    .placeholder {
+      font-size: 13px;
+      color: #BCBAB5;
+      text-align: center;
+      padding: 44px 16px;
+    }
+
+    .error-box {
+      font-size: 13px;
+      color: #9A3B26;
+      background: #FDF3F0;
+      border: 1px solid #EAC5BB;
+      border-radius: 3px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-box.on { display: block; }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+
+    .badge-ok   { color: #1F4E46; background: #E8F2EF; border: 1px solid #BDD9D4; }
+    .badge-fail { color: #9A3B26; background: #FDF3F0; border: 1px solid #EAC5BB; }
+
+    .status-desc { font-size: 13px; color: #5C6166; }
+
+    /* ---- Evaluasi awal ---- */
+    .eval-line {
+      font-size: 13px;
+      color: #5C6166;
+      margin-bottom: 16px;
+    }
+
+    .ev-santun  { color: #1F4E46; font-weight: 600; }
+    .ev-kurang  { color: #9A3B26; font-weight: 600; }
+
+    .field-label-sm {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #BCBAB5;
+      margin-bottom: 5px;
+    }
+
+    .text-display {
+      font-size: 14px;
+      color: #1F2328;
+      background: #F7F5F1;
+      border: 1px solid #E5E2DC;
+      border-radius: 3px;
+      padding: 9px 11px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    .text-display-after {
+      background: #EEF5F3;
+      border-color: #BDD9D4;
+    }
+
+    .after-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 5px;
+    }
+
+    .btn-copy {
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      color: #1F4E46;
+      background: transparent;
+      border: 1px solid #1F4E46;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover { background: #E8F2EF; }
+
+  
+    .note {
+      font-size: 13px;
+      color: #5C6166;
+      border-left: 2px solid #BDD9D4;
+      padding-left: 10px;
+      margin-bottom: 16px;
+    }
+
+    .iter-row {
+      padding: 9px 0;
+      border-bottom: 1px solid #F0EDE8;
+      font-size: 13px;
+    }
+
+    .iter-row:last-child { border-bottom: none; }
+
+    .iter-num  { font-size: 11px; color: #BCBAB5; margin-bottom: 3px; }
+    .iter-text { color: #1F2328; margin-bottom: 3px; }
+    .iter-score { color: #5C6166; }
+    .iter-score .ev-santun { color: #1F4E46; font-weight: 600; }
+    .iter-score .ev-kurang { color: #9A3B26; font-weight: 600; }
+    .iter-note  { font-size: 12px; color: #9CA3A7; margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <h1>Pemeriksa Kesantunan Pesan Layanan</h1>
+    <p>Alat bantu penyuntingan nada pesan untuk keperluan komunikasi layanan kampus.</p>
+  </header>
+  <hr />
+
+  <div class="columns">
+
+    <div>
+      <div class="box">
+        <p class="box-heading">Draf Pesan</p>
+
+        <label class="field-label" for="msgInput">Teks pesan</label>
+        <textarea id="msgInput" placeholder="Tulis atau tempel pesan di sini."></textarea>
+
+        <p class="examples-label">Contoh kalimat</p>
+        <div class="examples-row">
+          <button class="btn-ex" data-text="Kirim berkasnya sekarang, lama banget nunggunya.">Perintah kaku</button>
+          <button class="btn-ex" data-text="Kalau mau layanan, ya ikutin prosedurnya. Jangan tanya terus.">Balasan ketus</button>
+          <button class="btn-ex" data-text="Mohon maaf atas ketidaknyamanan ini. Kami akan segera memproses permohonan Anda.">Sudah santun</button>
+        </div>
+
+        <button class="btn-submit" id="checkBtn">Periksa pesan</button>
+        <div class="loading-bar" id="loadingBar"></div>
+
+        <details>
+          <summary>Pengaturan</summary>
+          <div class="details-inner">
+            <div class="setting-row">
+              <label for="threshold">Ambang batas</label>
+              <input type="range"  id="thresholdSlider" min="0.5" max="0.99" step="0.01" value="0.85" />
+              <input type="number" id="threshold" min="0.5" max="0.99" step="0.01" value="0.85" />
+            </div>
+            <p class="hint">Kepercayaan minimum model untuk dinyatakan Santun (0.50 – 0.99)</p>
+            <div class="setting-row" style="margin-top:10px">
+              <label for="maxRetries">Maks. percobaan</label>
+              <input type="number" id="maxRetries" min="1" max="10" value="3" />
+            </div>
+            <p class="hint">Jumlah putaran perbaikan Gemini (1 – 10)</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  
+    <div>
+      <div class="box">
+        <p class="box-heading">Hasil Pemeriksaan</p>
+
+        <div class="placeholder" id="emptyState">Hasil akan muncul di sini setelah pesan dikirim.</div>
+
+        <div id="resultContent" style="display:none">
+
+          <div class="error-box" id="errorBox"></div>
+
+          <div class="status-line" id="statusLine"></div>
+
+          <p class="eval-line" id="evalLine"></p>
+
+          <div id="beforeWrap" style="display:none">
+            <p class="field-label-sm">Sebelum</p>
+            <div class="text-display" id="beforeText"></div>
+          </div>
+
+          <div id="afterWrap" style="display:none">
+            <div class="after-header">
+              <p class="field-label-sm">Sesudah</p>
+              <button class="btn-copy" id="copyBtn">Salin</button>
+            </div>
+            <div class="text-display text-display-after" id="afterText"></div>
+          </div>
+
+          <p class="note" id="noteText" style="display:none"></p>
+
+          <details id="historyWrap" style="display:none">
+            <summary>Riwayat iterasi</summary>
+            <div class="details-inner" id="historyBody"></div>
+          </details>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  /* slider ↔ angka */
+  $("thresholdSlider").addEventListener("input", () => {
+    $("threshold").value = $("thresholdSlider").value;
+  });
+  $("threshold").addEventListener("input", () => {
+    const v = parseFloat($("threshold").value);
+    if (!isNaN(v)) $("thresholdSlider").value = Math.min(0.99, Math.max(0.5, v));
+  });
+
+  /* contoh kalimat */
+  document.querySelectorAll(".btn-ex").forEach(b => {
+    b.addEventListener("click", () => {
+      $("msgInput").value = b.dataset.text;
+      $("msgInput").focus();
+    });
+  });
+
+  /* salin */
+  $("copyBtn").addEventListener("click", () => {
+    navigator.clipboard.writeText($("afterText").textContent).then(() => {
+      $("copyBtn").textContent = "Tersalin";
+      setTimeout(() => { $("copyBtn").textContent = "Salin"; }, 1600);
+    });
+  });
+
+  /* kirim */
+  $("checkBtn").addEventListener("click", async () => {
+    const text       = $("msgInput").value.trim();
+    const threshold  = parseFloat($("threshold").value) || 0.85;
+    const maxRetries = parseInt($("maxRetries").value)  || 3;
+
+    if (!text) { showError("Kolom pesan tidak boleh kosong."); return; }
+
+    setLoading(true);
+    clearResult();
+
+    try {
+      const res  = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, threshold, max_retries: maxRetries }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showError(data.detail || "Terjadi kesalahan pada server."); }
+      else          { renderResult(data); }
+    } catch {
+      showError("Tidak dapat menghubungi server. Pastikan backend sudah berjalan.");
+    }
+
+    setLoading(false);
+  });
+
+  /* ---- render ---- */
+  function renderResult(d) {
+    $("emptyState").style.display    = "none";
+    $("resultContent").style.display = "block";
+
+    /* badge + deskripsi status */
+    const statusMap = {
+      "APPROVED":              ["badge-ok",   "Disetujui"],
+      "REVISED_AND_VALIDATED": ["badge-ok",   "Direvisi dan divalidasi"],
+      "MAX_RETRIES_REACHED":   ["badge-fail", "Batas percobaan tercapai"],
+    };
+    const [cls, label] = statusMap[d.status] || ["badge-fail", d.status];
+
+    const descMap = {
+      "APPROVED":              "Pesan sudah memenuhi kriteria kesantunan.",
+      "REVISED_AND_VALIDATED": "Pesan berhasil diperbaiki dan lolos validasi model.",
+      "MAX_RETRIES_REACHED":   "Pesan belum lolos validasi setelah semua percobaan selesai.",
+    };
+
+    $("statusLine").innerHTML =
+      `<span class="badge ${cls}">${label}</span>` +
+      `<span class="status-desc">${descMap[d.status] || ""}</span>`;
+
+    /* evaluasi awal */
+    const init = d.initial;
+    const vc   = init.label === "Santun" ? "ev-santun" : "ev-kurang";
+    $("evalLine").innerHTML =
+      `Evaluasi awal IndoBERT: <span class="${vc}">${esc(init.label)}</span>` +
+      ` &mdash; ${init.confidence}% kepercayaan` +
+      ` (Santun ${init.prob_santun}% / Kurang Santun ${init.prob_kurang_santun}%)`;
+
+    /* sebelum */
+    if (d.status !== "APPROVED") {
+      $("beforeText").textContent   = d.initial.text;
+      $("beforeWrap").style.display = "block";
+    }
+
+    /* sesudah */
+    $("afterText").textContent  = d.final_text;
+    $("afterWrap").style.display = "block";
+
+    /* catatan */
+    if (d.analysis) {
+      $("noteText").textContent   = d.analysis;
+      $("noteText").style.display = "block";
+    }
+
+    /* riwayat */
+    if (d.iterations && d.iterations.length) {
+      const body = $("historyBody");
+      body.innerHTML = "";
+      d.iterations.forEach(it => {
+        const sc = it.label === "Santun" ? "ev-santun" : "ev-kurang";
+        const div = document.createElement("div");
+        div.className = "iter-row";
+        div.innerHTML =
+          `<p class="iter-num">Percobaan ${it.attempt}</p>` +
+          `<p class="iter-text">${esc(it.candidate)}</p>` +
+          `<p class="iter-score"><span class="${sc}">${esc(it.label)}</span>` +
+          ` &mdash; ${it.confidence}% &middot; Santun ${it.prob_santun}%` +
+          ` / Kurang Santun ${it.prob_kurang_santun}%</p>` +
+          (it.analysis ? `<p class="iter-note">${esc(it.analysis)}</p>` : "");
+        body.appendChild(div);
+      });
+      $("historyWrap").style.display = "block";
+    }
+  }
+
+  /* ---- helpers ---- */
+  function clearResult() {
+    $("errorBox").className         = "error-box";
+    $("statusLine").innerHTML       = "";
+    $("evalLine").innerHTML         = "";
+    $("beforeWrap").style.display   = "none";
+    $("afterWrap").style.display    = "none";
+    $("noteText").style.display     = "none";
+    $("historyWrap").style.display  = "none";
+    $("emptyState").style.display   = "none";
+    $("resultContent").style.display = "block";
+  }
+
+  function showError(msg) {
+    $("emptyState").style.display    = "none";
+    $("resultContent").style.display = "block";
+    const el = $("errorBox");
+    el.textContent = msg;
+    el.className   = "error-box on";
+  }
+
+  function setLoading(on) {
+    $("checkBtn").disabled    = on;
+    $("checkBtn").textContent = on ? "Memeriksa..." : "Periksa pesan";
+    $("loadingBar").className = on ? "loading-bar on" : "loading-bar";
+  }
+</script>
+</body>
+</html>
