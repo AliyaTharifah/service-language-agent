@@ -1,4 +1,4 @@
-# Variabel lingkungan — jangan pernah di-commit
+# Variabel environment
 .env
 
 # Virtual environment Python
@@ -11,7 +11,7 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-# Folder model lokal — terlalu besar untuk Git biasa
+# Folder model lokal 
 saved_indobert_politeness/
 
 # Artefak build / distribusi
